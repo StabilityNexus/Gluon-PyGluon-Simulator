@@ -162,6 +162,7 @@ def test_execute_fission():
     reactor = make_reactor()
     execution = reactor.execute(GluonReaction.FISSION, 100.0, 1.0, 1.0)
     tokeons = execution.reactor_output
+    assert isinstance(tokeons, Tokeons)
     assert tokeons.neutrons == pytest.approx(49.5)
     assert tokeons.protons == pytest.approx(49.5)
     assert reactor.state.reserves == pytest.approx(RESERVES + 100.0)

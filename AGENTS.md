@@ -12,13 +12,14 @@ The environment is managed with [pixi](https://pixi.sh) and a committed `pixi.lo
 
 ```bash
 pixi install                                                # set up the environment
+pixi run typecheck                                          # pyright over src/ and tests/
 pixi run test                                               # all tests
 pixi run pytest tests/test_gluon_w.py -x -v                 # one file
 pixi run pytest tests/test_gluon_w.py::test_fission -x -v   # one test
 pixi run build                                              # wheel + sdist into dist/
 ```
 
-No linter or formatter is configured.
+Type checking is pyright (`pixi run typecheck`, configured in `pyproject.toml`); it runs in CI on every PR and push. No linter or formatter is configured.
 
 ## Commits and releases
 

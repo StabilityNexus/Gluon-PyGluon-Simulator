@@ -18,6 +18,8 @@ jobs:
 
       - run: pixi install
 
+      - run: pixi run typecheck
+
       - run: pixi run pytest
 
       - run: pixi run build

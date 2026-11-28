@@ -38,11 +38,17 @@ pytest = "*"
 [tool.pixi.pypi-dependencies]
 stability_nexus = { path = ".", editable = true }
 build = "*"
+pyright = "*"
 python-semantic-release = "*"
 
 [tool.pixi.tasks]
 build = "python -m build"
 test = "pytest"
+typecheck = "pyright"
+
+[tool.pyright]
+include = ["src", "tests"]
+exclude = [".pixi", "dist"]
 
 [tool.semantic_release]
 version_toml = ["pyproject.toml:project.version"]
