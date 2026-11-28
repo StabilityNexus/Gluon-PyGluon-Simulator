@@ -15,12 +15,11 @@ from .types import (
 class GluonWReactor(GluonReactor[GluonWReactorState]):
     """Gluon W protocol reactor.
 
-    Differs from Gluon Z in two mechanisms:
+    Two mechanisms distinguish the Gluon W protocol:
     - the normalized neutron ratio is capped at the critical neutron ratio,
       i.e. q(R, Sn) = min(q*, Sn * Pnt / R), and
     - the beta decay volume delta is the signed sum of beta decay volumes
-      within a time window of length `volume_window`, instead of applying
-      exponential decay.
+      within a time window of length `volume_window`.
     """
 
     def __init__(self, parameters: GluonWReactorParameters, state: GluonWReactorState):

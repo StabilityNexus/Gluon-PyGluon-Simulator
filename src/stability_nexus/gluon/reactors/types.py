@@ -21,10 +21,6 @@ class GluonReactorParameters:
     fusion_fee: float
     beta_decay_fee_slope: float
     beta_decay_fee_intercept: float
-    
-@dataclass
-class GluonZReactorParameters(GluonReactorParameters):
-    volume_decay_factor: float
 
 @dataclass
 class GluonWReactorParameters(GluonReactorParameters):
@@ -36,11 +32,6 @@ class GluonReactorState:
     reserves: Basecoin
     neutron_circulating_supply: Neutron
     proton_circulating_supply: Proton
-    
-@dataclass
-class GluonZReactorState(GluonReactorState):
-    prev_volume_delta: Basecoin
-    prev_reaction_time: float
 
 @dataclass
 class GluonWReactorState(GluonReactorState):

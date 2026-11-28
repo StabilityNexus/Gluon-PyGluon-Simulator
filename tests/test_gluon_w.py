@@ -1,12 +1,10 @@
 import pytest
 
-from stability_nexus.gluon.reactors import GluonWReactor, GluonZReactor
+from stability_nexus.gluon.reactors import GluonWReactor
 from stability_nexus.gluon.reactors.types import (
     GluonReaction,
     GluonWReactorParameters,
     GluonWReactorState,
-    GluonZReactorParameters,
-    GluonZReactorState,
     Tokeons,
 )
 
@@ -32,24 +30,6 @@ def make_reactor(**parameter_overrides):
         beta_decay_history=[],
     )
     return GluonWReactor(parameters, state)
-
-def make_z_reactor():
-    parameters = GluonZReactorParameters(
-        critical_neutron_ratio=0.5,
-        fission_fee=0.01,
-        fusion_fee=0.01,
-        beta_decay_fee_slope=0.1,
-        beta_decay_fee_intercept=0.005,
-        volume_decay_factor=0.5,
-    )
-    state = GluonZReactorState(
-        reserves=RESERVES,
-        neutron_circulating_supply=NEUTRON_SUPPLY,
-        proton_circulating_supply=PROTON_SUPPLY,
-        prev_volume_delta=0.0,
-        prev_reaction_time=0.0,
-    )
-    return GluonZReactor(parameters, state)
 
 def assert_history(actual, expected):
     assert len(actual) == len(expected)
@@ -81,14 +61,6 @@ def test_normalized_neutron_ratio():
     # at and above the critical ratio: hard cap at q*
     assert reactor.normalized_neutron_ratio(1.0) == pytest.approx(0.5)
     assert reactor.normalized_neutron_ratio(1.6) == pytest.approx(0.5)
-
-def test_normalized_neutron_ratio_caps_below_gluon_z():
-    w = make_reactor()
-    z = make_z_reactor()
-    # above the critical ratio, W caps at q* while Z only damps
-    assert w.normalized_neutron_ratio(1.6) == pytest.approx(0.5)
-    assert z.normalized_neutron_ratio(1.6) == pytest.approx(0.8 / 1.3)
-    assert w.normalized_neutron_ratio(1.6) < z.normalized_neutron_ratio(1.6)
 
 def test_neutron_price():
     reactor = make_reactor()

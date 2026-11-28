@@ -45,17 +45,18 @@ All source lives under `src/stability_nexus/` (`src` layout). `Basecoin = float`
 
 ### Reactor pattern
 
-The Gluon module uses an **abstract base class with a `Generic[R]` type parameter** to support multiple reactor variants (concrete: `GluonZReactor`, `GluonWReactor`).
+The Gluon module uses an **abstract base class with a `Generic[R]` type parameter** to support multiple reactor variants (concrete: `GluonWReactor`).
 
 - **`GluonReactor`** (`gluon/reactors/gluon_reactor.py`) — abstract base parametrized by `R: GluonReactorState`. Declares the full reaction interface: `fission`, `fusion`, `beta_decay_plus`, `beta_decay_minus`, neutron/proton pricing, volume delta, fees, and the `execute` dispatch method.
-- **`GluonZReactor`** (`gluon/reactors/gluon_z_reactor.py`) — concrete implementation typed as `GluonReactor[GluonZReactorState]`. Adds Z-specific parameters (`volume_decay_factor`) and state (`prev_volume_delta`, `prev_reaction_time`) to implement time-decaying volume tracking for beta decay fee calculation. Per the Gluon Z paper, the fee is charged on the decayed balance of prior reactions only (the current transaction's volume is excluded), and reaction volumes are recorded at pre-reaction prices.
-- **`GluonWReactor`** (`gluon/reactors/gluon_w_reactor.py`) — concrete implementation typed as `GluonReactor[GluonWReactorState]`. Adds W-specific parameters (`volume_window`) and state (`beta_decay_history`, a list of `(reaction_time, signed volume)` records) to implement time-windowed volume tracking for beta decay fee calculation. Where `GluonZReactor` damps the normalized neutron ratio above the critical ratio, `GluonWReactor` caps it at `min(q, q*)`.
+- **`GluonWReactor`** (`gluon/reactors/gluon_w_reactor.py`) — concrete implementation typed as `GluonReactor[GluonWReactorState]`. Caps the normalized neutron ratio at `min(q, q*)`, and adds W-specific parameters (`volume_window`) and state (`beta_decay_history`, a list of `(reaction_time, signed volume)` records) to implement time-windowed volume tracking for beta decay fee calculation.
 
-Key hierarchy: `GluonReactorParameters` → `GluonZReactorParameters` (adds `volume_decay_factor`) / `GluonWReactorParameters` (adds `volume_window`), and `GluonReactorState` → `GluonZReactorState` (adds `prev_volume_delta`, `prev_reaction_time`) / `GluonWReactorState` (adds `beta_decay_history`). New reactor variants should follow this pattern: subclass both the parameters dataclass and state dataclass, then extend `GluonReactor[YourState]`.
+Key hierarchy: `GluonReactorParameters` → `GluonWReactorParameters` (adds `volume_window`), and `GluonReactorState` → `GluonWReactorState` (adds `beta_decay_history`). New reactor variants should follow this pattern: subclass both the parameters dataclass and state dataclass, then extend `GluonReactor[YourState]`.
+
+Note: a `GluonZReactor` variant (damped ratio, exponentially decaying volume) is preserved on the `feat/gluon-z-reactor` branch pending clarification of the Gluon Z paper.
 
 ### Reaction dispatch
 
-`execute()` uses Python 3.10+ `match/case` to dispatch on `GluonReaction` enum values. Each case mutates `self._state` in place and returns a `GluonExecution[GluonZReactorState]` containing the reactor output and the updated state snapshot.
+`execute()` uses Python 3.10+ `match/case` to dispatch on `GluonReaction` enum values. Each case mutates `self._state` in place and returns a `GluonExecution[GluonWReactorState]` containing the reactor output and the updated state snapshot.
 
 ### Types
 
