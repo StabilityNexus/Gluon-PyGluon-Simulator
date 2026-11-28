@@ -2,6 +2,6 @@
 
 from stability_nexus import __version__
 
-from .reactors import GluonReactor, GluonZReactor
+from .reactors import GluonReactor, GluonWReactor, GluonZReactor
 
-__all__ = ["GluonReactor", "GluonZReactor"]
+__all__ = ["GluonReactor", "GluonWReactor", "GluonZReactor"]

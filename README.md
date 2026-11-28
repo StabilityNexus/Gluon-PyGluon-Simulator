@@ -52,6 +52,39 @@ print(f"Received: {result.reactor_output}")
 print(f"New reserves: {result.reactor_state.reserves}")
 ```
 
+## Reactor Variants
+
+Two Gluon reactor variants are available:
+
+- **GluonZReactor** — damps the normalized neutron ratio above the critical ratio and tracks the beta decay volume balance with an exponential decay factor.
+- **GluonWReactor** — caps the normalized neutron ratio at the critical ratio and tracks the beta decay volume balance within a fixed time window.
+
+```python
+from stability_nexus.gluon.reactors import GluonWReactor
+from stability_nexus.gluon.reactors.types import (
+    GluonWReactorParameters,
+    GluonWReactorState,
+)
+
+params = GluonWReactorParameters(
+    critical_neutron_ratio=0.5,
+    fission_fee=0.01,
+    fusion_fee=0.01,
+    beta_decay_fee_slope=0.1,
+    beta_decay_fee_intercept=0.005,
+    volume_window=10.0,
+)
+
+state = GluonWReactorState(
+    reserves=1000.0,
+    neutron_circulating_supply=500.0,
+    proton_circulating_supply=500.0,
+    beta_decay_history=[],
+)
+
+reactor = GluonWReactor(params, state)
+```
+
 ## Reactions
 
 The Gluon protocol supports four reaction types:

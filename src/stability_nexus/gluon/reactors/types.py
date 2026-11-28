@@ -27,6 +27,11 @@ class GluonZReactorParameters(GluonReactorParameters):
     volume_decay_factor: float
 
 @dataclass
+class GluonWReactorParameters(GluonReactorParameters):
+    # Length of the time window over which beta decay volumes are summed.
+    volume_window: float
+
+@dataclass
 class GluonReactorState:
     reserves: Basecoin
     neutron_circulating_supply: Neutron
@@ -36,6 +41,13 @@ class GluonReactorState:
 class GluonZReactorState(GluonReactorState):
     prev_volume_delta: Basecoin
     prev_reaction_time: float
+
+@dataclass
+class GluonWReactorState(GluonReactorState):
+    # Prior beta decay reactions as (reaction_time, signed volume) records.
+    # A positive volume is a beta decay plus (protons in); a negative volume
+    # is a beta decay minus (neutrons in).
+    beta_decay_history: list[tuple[float, Basecoin]]
 
 @dataclass
 class GluonUserState:
