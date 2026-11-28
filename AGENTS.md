@@ -1,41 +1,48 @@
 # AGENTS.md
 
-This file provides guidance to WARP (warp.dev) when working with code in this repository.
+This file provides guidance to AI coding agents working in this repository.
 
 ## Project Overview
 
-`stability-nexus` is a Python multi-protocol simulation library. The primary implementation is the Gluon protocol reactor, which models fission, fusion, and beta decay reactions on a two-token (neutron/proton) system backed by basecoin reserves.
+`stability-nexus` is a Python multi-protocol simulation library. The primary implementation is the Gluon protocol reactor, which models fission, fusion, and beta decay reactions on a two-token (neutron/proton) system backed by basecoin reserves. The concrete reactor variant is `GluonWReactor`.
 
 ## Commands
 
 ### Environment
 
-This project uses [pixi](https://pixi.sh) for dependency management per project convention. Run `pixi install` to set up the environment from the committed `pixi.lock`.
+This project uses [pixi](https://pixi.sh) for dependency management. Run `pixi install` to set up the environment from the committed `pixi.lock`.
 
 ```bash
 pixi install          # set up the environment
-pixi shell             # activate the environment
+pixi shell            # activate the environment
 ```
 
 ### Testing
 
 ```bash
-pixi run pytest                    # run all tests
-pixi run pytest tests/test_gluon.py -x -v  # single file, fail fast, verbose
-pixi run pytest tests/test_gluon.py::test_version -x -v  # single test
+pixi run test                                        # run all tests
+pixi run pytest tests/test_gluon_w.py -x -v          # single file, fail fast, verbose
+pixi run pytest tests/test_gluon_w.py::test_fission -x -v  # single test
 ```
 
 ### Build
 
-The project uses the `hatchling` build backend. Build artifacts are just the package wheel, installed in editable mode via pixi. To build:
+The project uses the `hatchling` build backend. `pixi run build` produces the wheel and sdist in `dist/`.
 
 ```bash
-pixi run python -m build
+pixi run build
 ```
 
 ### Linting / formatting
 
 No linter or formatter is configured yet. If adding one, use the project convention (pixi tasks in `[tool.pixi.tasks]` in `pyproject.toml`).
+
+### Release
+
+Releases are automated by [python-semantic-release](https://github.com/python-semantic-release/python-semantic-release) (configured in `pyproject.toml`). Merges to `main` run CI; commits with releasable conventional types (`feat`, `fix`, `perf`) cut a version, tag, changelog entry, and publish to PyPI automatically.
+
+- Use conventional commit subjects (`feat: ...`, `fix: ...`); `ci`, `docs`, `test`, `refactor`, and `chore` do not bump the version.
+- A `feat!:`/`fix!:` subject or a `BREAKING CHANGE:` footer bumps the major version.
 
 ## Architecture
 
