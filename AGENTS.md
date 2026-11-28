@@ -29,10 +29,10 @@ Type checking is pyright (`pixi run typecheck`, configured in `pyproject.toml`);
 ## Architecture
 
 - `src` layout: the importable package is `src/stability_nexus/`; protocols live under category subpackages (`src/stability_nexus/<category>/<protocol>/`, e.g. `stablecoins/gluon/`).
-- Type aliases (`Basecoin`, `Neutron`, `Proton`, `BasecoinPerNeutron`, `BasecoinPerProton`) are plain `float` — documentation only, no type safety. `Tokeons` is a dataclass bundling neutrons + protons. All defined in `stablecoins/gluon/reactors/types.py`.
-- `GluonReactor` (`stablecoins/gluon/reactors/gluon_reactor.py`) is the abstract base, `Generic[R]`, declaring the full reaction interface: fission, fusion, beta decays, pricing, fees, and `execute`.
+- Type aliases (`Basecoin`, `Neutron`, `Proton`, `BasecoinPerNeutron`, `BasecoinPerProton`) are plain `float` — documentation only, no type safety. `Tokeons` is a dataclass bundling neutrons + protons. All defined in `stablecoins/gluon/types.py`.
+- `GluonReactor` (`stablecoins/gluon/reactors/gluon_reactor.py`) is the abstract base declaring the full reaction interface: fission, fusion, beta decays, pricing, fees, and `execute`.
 - `GluonWReactor` (`stablecoins/gluon/reactors/gluon_w_reactor.py`) caps the normalized neutron ratio at `min(q, q*)` and sums beta decay volumes in a half-open sliding window `(t - volume_window, t]`, storing `(reaction_time, signed volume)` records in state (`beta_decay_history`); `execute` prunes expired records.
-- New reactor variants: subclass both the parameters and state dataclasses from `GluonReactorParameters`/`GluonReactorState`, then extend `GluonReactor[YourState]`.
+- New reactor variants: subclass both the parameters and state dataclasses from `GluonReactorParameters`/`GluonReactorState`, extend `GluonReactor`, and annotate the `state` property with your state type.
 - Construction is genesis-only (W asserts an empty `beta_decay_history`): reactors cannot be resumed from a mid-stream state snapshot.
 - The reaction methods are pure; only `execute()` mutates state — in place, and the returned `GluonExecution.reactor_state` is the live state object, not a copy.
 - Validation is bare `assert` (stripped under `python -O`); tests expect `AssertionError`.
