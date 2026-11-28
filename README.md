@@ -11,8 +11,8 @@ pip install stability-nexus
 ## Quick Start
 
 ```python
-from stability_nexus.gluon.reactors import GluonWReactor
-from stability_nexus.gluon.reactors.types import (
+from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
+from stability_nexus.stablecoins.gluon.reactors.types import (
     GluonReaction,
     GluonWReactorParameters,
     GluonWReactorState,

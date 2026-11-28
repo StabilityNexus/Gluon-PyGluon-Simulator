@@ -698,8 +698,8 @@ packages:
   requires_python: '>=3.7'
 - pypi: ./
   name: stability-nexus
-  version: 1.0.0
-  sha256: 30084b3cc58a3cd9c560b91837ee6f58d9536bbbac25af618b185380ccf80547
+  version: 2.0.0
+  sha256: ceca1efe1a03ba92c4efd2d19a3bb90c91e9db87d7635d94c0b97e59817003ab
   requires_python: '>=3.10'
 - conda: https://conda.anaconda.org/conda-forge/linux-64/tk-8.6.13-noxft_h1df4ec4_4.conda
   build_number: 104
