@@ -122,39 +122,37 @@ def test_volume_delta_decays_prior_volume():
     reactor = make_reactor()
     reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
 
-    # the recorded volume is computed at the post-reaction proton price
-    sn = reactor.state.neutron_circulating_supply
-    sp = reactor.state.proton_circulating_supply
-    q = 1.0 * sn / RESERVES
-    q_norm = min(q, q / (1 + (q - 0.5)))
-    pp = (1 - q_norm) * RESERVES / sp
-    assert reactor.state.prev_volume_delta == pytest.approx(1000.0 * pp)
+    # the recorded volume is the trade valued at the pre-reaction price
+    assert reactor.state.prev_volume_delta == pytest.approx(1000.0)
     assert reactor.state.prev_reaction_time == pytest.approx(1.0)
 
     # the prior balance decays by the decay factor per unit of time
-    prior = reactor.state.prev_volume_delta
-    assert reactor.volume_delta(500.0, 2.0) == pytest.approx(prior * 0.5 + 500.0)
-    assert reactor.volume_delta(500.0, 3.0) == pytest.approx(prior * 0.25 + 500.0)
+    assert reactor.volume_delta(500.0, 2.0) == pytest.approx(1000.0 * 0.5 + 500.0)
+    assert reactor.volume_delta(500.0, 3.0) == pytest.approx(1000.0 * 0.25 + 500.0)
 
-def test_beta_decay_plus_fee_at_genesis():
+    # the next reaction's fee is charged on the decayed prior balance only
+    assert reactor.beta_decay_plus_fee(2.0, 1000.0) == pytest.approx(0.005 + 0.1 * (500.0 / RESERVES))
+
+def test_beta_decay_fees_at_genesis_are_intercept_only():
     reactor = make_reactor()
-    # only the current volume counts at genesis
-    assert reactor.beta_decay_plus_fee(1.0, 100_000.0) == pytest.approx(0.005 + 0.1 * 0.1)
+    # the fee excludes the current transaction's volume: at genesis the
+    # decayed balance is zero, so both fees are the intercept
+    assert reactor.beta_decay_plus_fee(1.0, 100_000.0) == pytest.approx(0.005)
+    assert reactor.beta_decay_minus_fee(1.0, 100_000.0) == pytest.approx(0.005)
 
 def test_beta_decay_plus_fee_is_capped_at_one():
     reactor = make_reactor()
-    assert reactor.beta_decay_plus_fee(1.0, 20_000_000.0) == pytest.approx(1.0)
-
-def test_beta_decay_minus_fee_at_genesis_is_intercept_only():
-    reactor = make_reactor()
-    # a lone beta decay minus at genesis pays only the intercept
-    assert reactor.beta_decay_minus_fee(1.0, 100_000.0) == pytest.approx(0.005)
+    # a prior reaction records a huge volume into the decayed balance
+    reactor.execute(GluonReaction.BETA_DECAY_PLUS, 20_000_000.0, 1.0, 1.0)
+    # the next reaction's fee is charged on the decayed prior balance
+    assert reactor.beta_decay_plus_fee(2.0, 0.0) == pytest.approx(1.0)
 
 def test_beta_decay_plus_at_genesis():
     reactor = make_reactor()
-    # Pn = Pp = 1.0 at the critical ratio, so the fee is the only cost
+    # Pn = Pp = 1.0 at the critical ratio, and the fee at genesis is the
+    # intercept since the current volume is excluded
     neutrons = reactor.beta_decay_plus(1.0, 1.0, 1000.0)
-    assert neutrons == pytest.approx((1 - 0.0051) * 1000.0)
+    assert neutrons == pytest.approx(0.995 * 1000.0)
 
 def test_beta_decay_minus_at_genesis():
     reactor = make_reactor()
@@ -184,18 +182,12 @@ def test_execute_fusion():
 def test_execute_beta_decay_plus():
     reactor = make_reactor()
     execution = reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
-    assert execution.reactor_output == pytest.approx(994.9)
-    assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY + 994.9)
+    assert execution.reactor_output == pytest.approx(995.0)
+    assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY + 995.0)
     assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY - 1000.0)
     assert reactor.state.prev_reaction_time == pytest.approx(1.0)
-
-    # the recorded balance is computed at the post-reaction proton price
-    sn = reactor.state.neutron_circulating_supply
-    sp = reactor.state.proton_circulating_supply
-    q = 1.0 * sn / RESERVES
-    q_norm = min(q, q / (1 + (q - 0.5)))
-    pp = (1 - q_norm) * RESERVES / sp
-    assert reactor.state.prev_volume_delta == pytest.approx(1000.0 * pp)
+    # the recorded balance is the trade valued at the pre-reaction price
+    assert reactor.state.prev_volume_delta == pytest.approx(1000.0)
 
 def test_execute_beta_decay_minus():
     reactor = make_reactor()
@@ -204,13 +196,8 @@ def test_execute_beta_decay_minus():
     assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY - 1000.0)
     assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY + 995.0)
     assert reactor.state.prev_reaction_time == pytest.approx(1.0)
-
-    # the recorded balance is negative and computed at the post-reaction neutron price
-    sn = reactor.state.neutron_circulating_supply
-    q = 1.0 * sn / RESERVES
-    q_norm = min(q, q / (1 + (q - 0.5)))
-    pn = q_norm * RESERVES / sn
-    assert reactor.state.prev_volume_delta == pytest.approx(-1000.0 * pn)
+    # the recorded balance is negative and valued at the pre-reaction price
+    assert reactor.state.prev_volume_delta == pytest.approx(-1000.0)
 
 @pytest.mark.parametrize("reaction,balance", [
     (GluonReaction.FISSION, 100.0),

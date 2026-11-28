@@ -13,7 +13,17 @@ from .types import (
 )
 
 class GluonZReactor(GluonReactor[GluonZReactorState]):
-    
+    """Gluon Z protocol reactor.
+
+    Differs from Gluon W in two mechanisms:
+    - the normalized neutron ratio is damped above the critical neutron ratio,
+      and
+    - the beta decay fee is charged on the decayed volume balance of prior
+      reactions only: per the Gluon Z paper, the current transaction's volume
+      is excluded from its own fee. The volume of each reaction is recorded
+      at the pre-reaction price.
+    """
+
     def __init__(self, parameters: GluonZReactorParameters, state: GluonZReactorState):
         super().__init__(state)
         self._parameters = parameters
@@ -73,13 +83,19 @@ class GluonZReactor(GluonReactor[GluonZReactorState]):
         return (self._state.prev_volume_delta * (self._parameters.volume_decay_factor ** (reaction_time - self._state.prev_reaction_time))) + volume
     
     def beta_decay_plus_fee(self, reaction_time: float, volume: Basecoin) -> float:
+        # Per the Gluon Z paper, the fee is charged on the decayed volume
+        # balance of prior reactions only; the current transaction's volume
+        # (the `volume` argument) is excluded.
         assert reaction_time > 0
-        v = self.volume_delta(volume, reaction_time)
+        v = self.volume_delta(0.0, reaction_time)
         return min(1, self._parameters.beta_decay_fee_intercept + self._parameters.beta_decay_fee_slope*(max(v, 0) / self._state.reserves))
         
     def beta_decay_minus_fee(self, reaction_time: float, volume: Basecoin) -> float:
+        # Per the Gluon Z paper, the fee is charged on the decayed volume
+        # balance of prior reactions only; the current transaction's volume
+        # (the `volume` argument) is excluded.
         assert reaction_time > 0
-        v = self.volume_delta(volume, reaction_time)
+        v = self.volume_delta(0.0, reaction_time)
         return min(1, self._parameters.beta_decay_fee_intercept + self._parameters.beta_decay_fee_slope*(max(-1*v, 0) / self._state.reserves))
     
     def beta_decay_plus(self, neutron_target_price: BasecoinPerNeutron, reaction_time: float, protons: Proton) -> Neutron:
@@ -120,19 +136,19 @@ class GluonZReactor(GluonReactor[GluonZReactorState]):
                return GluonExecution(basecoins, self.state)
                
            case GluonReaction.BETA_DECAY_PLUS:
+               pv = self.proton_volume(neutron_target_price, balance)
                neutrons = self.beta_decay_plus(neutron_target_price, reaction_time, balance)
                self._state.neutron_circulating_supply += neutrons
                self._state.proton_circulating_supply -= balance
-               pv = self.proton_volume(neutron_target_price, balance)
                self._state.prev_volume_delta = self.volume_delta(pv, reaction_time)
                self._state.prev_reaction_time = reaction_time
                return GluonExecution(neutrons, self.state)            
             
            case GluonReaction.BETA_DECAY_MINUS:
+               nv = -1 * self.neutron_volume(neutron_target_price, balance)
                protons = self.beta_decay_minus(neutron_target_price, reaction_time, balance)
                self._state.neutron_circulating_supply -= balance
                self._state.proton_circulating_supply += protons
-               nv = -1 * self.neutron_volume(neutron_target_price, balance)
                self._state.prev_volume_delta = self.volume_delta(nv, reaction_time)
                self._state.prev_reaction_time = reaction_time
                return GluonExecution(protons, self.state)
