@@ -118,6 +118,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState]):
         match reaction:
 
             case GluonReaction.FISSION:
+                assert isinstance(balance, (int, float))
                 tokeons = self.fission(balance)
                 self._state.reserves += balance
                 self._state.neutron_circulating_supply += tokeons.neutrons
@@ -125,6 +126,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState]):
                 return GluonExecution(tokeons, self.state)
 
             case GluonReaction.FUSION:
+                assert isinstance(balance, Tokeons)
                 basecoins = self.fusion(balance)
                 self._state.reserves -= basecoins
                 self._state.neutron_circulating_supply -= balance.neutrons
@@ -132,6 +134,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState]):
                 return GluonExecution(basecoins, self.state)
 
             case GluonReaction.BETA_DECAY_PLUS:
+                assert isinstance(balance, (int, float))
                 pv = self.proton_volume(neutron_target_price, balance)
                 neutrons = self.beta_decay_plus(neutron_target_price, reaction_time, balance)
                 self._state.neutron_circulating_supply += neutrons
@@ -141,6 +144,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState]):
                 return GluonExecution(neutrons, self.state)
 
             case GluonReaction.BETA_DECAY_MINUS:
+                assert isinstance(balance, (int, float))
                 nv = -1 * self.neutron_volume(neutron_target_price, balance)
                 protons = self.beta_decay_minus(neutron_target_price, reaction_time, balance)
                 self._state.neutron_circulating_supply -= balance

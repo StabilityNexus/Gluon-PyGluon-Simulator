@@ -228,3 +228,13 @@ def test_execute_requires_positive_reaction_time(reaction, balance):
     reactor = make_reactor()
     with pytest.raises(AssertionError):
         reactor.execute(reaction, balance, 1.0, 0.0)
+
+def test_execute_fission_requires_a_numeric_balance():
+    reactor = make_reactor()
+    with pytest.raises(AssertionError):
+        reactor.execute(GluonReaction.FISSION, Tokeons(50.0, 50.0), 1.0, 1.0)
+
+def test_execute_fusion_requires_tokeons():
+    reactor = make_reactor()
+    with pytest.raises(AssertionError):
+        reactor.execute(GluonReaction.FUSION, 100.0, 1.0, 1.0)
