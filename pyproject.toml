@@ -31,7 +31,35 @@ packages = ["src/stability_nexus"]
 channels = ["conda-forge"]
 platforms = ["linux-64"]
 
+[tool.pixi.dependencies]
+python = ">=3.10"
+pytest = "*"
+
 [tool.pixi.pypi-dependencies]
 stability_nexus = { path = ".", editable = true }
+build = "*"
+python-semantic-release = "*"
 
 [tool.pixi.tasks]
+build = "python -m build"
+test = "pytest"
+
+[tool.semantic_release]
+version_toml = ["pyproject.toml:project.version"]
+version_variables = ["src/stability_nexus/__init__.py:__version__"]
+tag_format = "v{version}"
+
+[tool.semantic_release.branches.main]
+match = "main"
+prerelease = false
+
+[tool.semantic_release.changelog]
+mode = "update"
+
+[tool.semantic_release.changelog.default_templates]
+changelog_file = "CHANGELOG.md"
+
+[tool.semantic_release.commit_parser_options]
+allowed_tags = ["build", "chore", "ci", "docs", "feat", "fix", "perf", "refactor", "style", "test"]
+minor_tags = ["feat"]
+patch_tags = ["fix", "perf"]
