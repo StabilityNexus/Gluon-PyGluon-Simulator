@@ -11,35 +11,33 @@ pip install stability-nexus
 ## Quick Start
 
 ```python
-from stability_nexus.gluon.reactors import GluonZReactor
+from stability_nexus.gluon.reactors import GluonWReactor
 from stability_nexus.gluon.reactors.types import (
     GluonReaction,
-    GluonZReactorParameters,
-    GluonZReactorState,
-    Tokeons,
+    GluonWReactorParameters,
+    GluonWReactorState,
 )
 
 # Configure reactor parameters
-params = GluonZReactorParameters(
+params = GluonWReactorParameters(
     critical_neutron_ratio=0.5,
     fission_fee=0.01,
     fusion_fee=0.01,
     beta_decay_fee_slope=0.1,
     beta_decay_fee_intercept=0.005,
-    volume_decay_factor=0.99,
+    volume_window=10.0,
 )
 
 # Initialize reactor state
-state = GluonZReactorState(
+state = GluonWReactorState(
     reserves=1000.0,
     neutron_circulating_supply=500.0,
     proton_circulating_supply=500.0,
-    prev_volume_delta=0.0,
-    prev_reaction_time=0.0,
+    beta_decay_history=[],
 )
 
 # Create reactor instance
-reactor = GluonZReactor(params, state)
+reactor = GluonWReactor(params, state)
 
 # Execute a fission reaction (basecoins -> neutrons + protons)
 result = reactor.execute(
@@ -51,6 +49,15 @@ result = reactor.execute(
 print(f"Received: {result.reactor_output}")
 print(f"New reserves: {result.reactor_state.reserves}")
 ```
+
+## The Gluon W Reactor
+
+`GluonWReactor` implements the Gluon W protocol:
+
+- the normalized neutron ratio is capped at the critical ratio (`min(q, q*)`), and
+- the beta decay fee is based on the signed sum of beta decay volumes within a sliding time window of length `volume_window`.
+
+A Gluon Z variant (damped ratio, exponentially decaying volume) is planned once its specification is finalized.
 
 ## Reactions
 

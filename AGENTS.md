@@ -1,69 +1,47 @@
 # AGENTS.md
 
-This file provides guidance to WARP (warp.dev) when working with code in this repository.
+Guidance for AI coding agents working in this repository.
 
-## Project Overview
+## Overview
 
-`stability-nexus` is a Python multi-protocol simulation library. The primary implementation is the Gluon protocol reactor, which models fission, fusion, and beta decay reactions on a two-token (neutron/proton) system backed by basecoin reserves.
+`stability-nexus` is a Python simulation library for stability-protocol reactors. The Gluon protocol models fission, fusion, and beta decay on a two-token (neutron/proton) system backed by basecoin reserves; the concrete variant is `GluonWReactor`.
 
 ## Commands
 
-### Environment
-
-This project uses [pixi](https://pixi.sh) for dependency management per project convention. There is no `pixi.lock` yet — if one is needed, run `pixi install`.
+The environment is managed with [pixi](https://pixi.sh) and a committed `pixi.lock`. Run everything through `pixi run` — the project's `python`/`pytest` only exist inside the pixi environment.
 
 ```bash
-pixi install          # set up the environment
-pixi shell             # activate the environment
+pixi install                                                # set up the environment
+pixi run typecheck                                          # pyright over src/ and tests/
+pixi run test                                               # all tests
+pixi run pytest tests/test_gluon_w.py -x -v                 # one file
+pixi run pytest tests/test_gluon_w.py::test_fission -x -v   # one test
+pixi run build                                              # wheel + sdist into dist/
 ```
 
-### Testing
+Type checking is pyright (`pixi run typecheck`, configured in `pyproject.toml`); it runs in CI on every PR and push. No linter or formatter is configured.
 
-```bash
-pixi run pytest                    # run all tests
-pixi run pytest tests/test_gluon.py -x -v  # single file, fail fast, verbose
-pixi run pytest tests/test_gluon.py::test_version -x -v  # single test
-```
+## Commits and releases
 
-### Build
-
-The project uses the `hatchling` build backend. Build artifacts are just the package wheel, installed in editable mode via pixi. To build:
-
-```bash
-pixi run python -m build
-```
-
-### Linting / formatting
-
-No linter or formatter is configured yet. If adding one, use the project convention (pixi tasks in `[tool.pixi.tasks]` in `pyproject.toml`).
+- Commits are GPG-signed; if signing times out (unanswered passphrase dialog), retry with the user at the keyboard rather than bypassing with `--no-gpg-sign`.
+- Commit messages are release-significant: merges to `main` run CI, and conventional commits (`feat`, `fix`, `perf`) cut a version, tag, changelog entry, and PyPI publish automatically via python-semantic-release (configured in `pyproject.toml`). `ci`/`docs`/`test`/`refactor`/`chore` do not bump; a `feat!:` subject or `BREAKING CHANGE:` footer bumps the major version.
 
 ## Architecture
 
-### Package layout
+- `src` layout: the importable package is `src/stability_nexus/`; protocols live in subpackages (`src/stability_nexus/gluon/`).
+- Type aliases (`Basecoin`, `Neutron`, `Proton`, `BasecoinPerNeutron`, `BasecoinPerProton`) are plain `float` — documentation only, no type safety. `Tokeons` is a dataclass bundling neutrons + protons. All defined in `gluon/reactors/types.py`.
+- `GluonReactor` (`gluon/reactors/gluon_reactor.py`) is the abstract base, `Generic[R]`, declaring the full reaction interface: fission, fusion, beta decays, pricing, fees, and `execute`.
+- `GluonWReactor` (`gluon/reactors/gluon_w_reactor.py`) caps the normalized neutron ratio at `min(q, q*)` and sums beta decay volumes in a half-open sliding window `(t - volume_window, t]`, storing `(reaction_time, signed volume)` records in state (`beta_decay_history`); `execute` prunes expired records.
+- New reactor variants: subclass both the parameters and state dataclasses from `GluonReactorParameters`/`GluonReactorState`, then extend `GluonReactor[YourState]`.
+- Construction is genesis-only (W asserts an empty `beta_decay_history`): reactors cannot be resumed from a mid-stream state snapshot.
+- The reaction methods are pure; only `execute()` mutates state — in place, and the returned `GluonExecution.reactor_state` is the live state object, not a copy.
+- Validation is bare `assert` (stripped under `python -O`); tests expect `AssertionError`.
 
-All source lives under `src/stability_nexus/` (`src` layout). `Basecoin = float` is the single global type in `src/stability_nexus/types.py`. Protocols live in subpackages (`src/stability_nexus/gluon/`).
-
-### Reactor pattern
-
-The Gluon module uses an **abstract base class with a `Generic[R]` type parameter** to support multiple reactor variants (currently only concrete: `GluonZReactor`).
-
-- **`GluonReactor`** (`gluon/reactors/gluon_reactor.py`) — abstract base parametrized by `R: GluonReactorState`. Declares the full reaction interface: `fission`, `fusion`, `beta_decay_plus`, `beta_decay_minus`, neutron/proton pricing, volume delta, fees, and the `execute` dispatch method.
-- **`GluonZReactor`** (`gluon/reactors/gluon_z_reactor.py`) — concrete implementation typed as `GluonReactor[GluonZReactorState]`. Adds Z-specific parameters (`volume_decay_factor`) and state (`prev_volume_delta`, `prev_reaction_time`) to implement time-decaying volume tracking for beta decay fee calculation.
-
-Key hierarchy: `GluonReactorParameters` → `GluonZReactorParameters` (adds `volume_decay_factor`), and `GluonReactorState` → `GluonZReactorState` (adds `prev_volume_delta`, `prev_reaction_time`). New reactor variants should follow this pattern: subclass both the parameters dataclass and state dataclass, then extend `GluonReactor[YourState]`.
-
-### Reaction dispatch
-
-`execute()` uses Python 3.10+ `match/case` to dispatch on `GluonReaction` enum values. Each case mutates `self._state` in place and returns a `GluonExecution[GluonZReactorState]` containing the reactor output and the updated state snapshot.
-
-### Types
-
-Type aliases (`Basecoin`, `Neutron`, `Proton`, `BasecoinPerNeutron`, `BasecoinPerProton`) are all `float` — they serve as documentation only, not compile-time safety. `Tokeons` is a dataclass bundling `neutrons` + `protons`. These are defined in `gluon/reactors/types.py`.
+A `GluonZReactor` variant (damped ratio, exponentially decaying volume) is preserved on the `feat/gluon-z-reactor` branch pending clarification of its paper — look there before reimplementing.
 
 ## Adding a new protocol
 
-1. Create `src/stability_nexus/<protocol>/` with `__init__.py`.
-2. If the protocol has shared types beyond `Basecoin`, add them in a `types.py` within that package.
-3. Follow the existing Gluon pattern if the protocol involves reactors: abstract base, concrete implementations, parameter/state dataclass hierarchy.
-4. Export public symbols through `__init__.py`.
-5. Add tests under `tests/test_<protocol>.py`.
+1. Create `src/stability_nexus/<protocol>/` with `__init__.py`; shared types go in a `types.py` in that package.
+2. Follow the Gluon pattern for reactors: abstract base, concrete implementations, parameter/state dataclass hierarchy.
+3. Export public symbols through the package `__init__.py`.
+4. Add tests under `tests/test_<protocol>.py`.
