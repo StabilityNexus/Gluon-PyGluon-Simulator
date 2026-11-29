@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Sequence
+from typing import Sequence, Generic, TypeVar
 from enum import Enum, unique
 
 from stability_nexus.types import Basecoin
@@ -55,7 +55,9 @@ class GluonReaction(Enum):
 
 GluonReactionSequence = Sequence[GluonReaction]
 
+R = TypeVar("R", bound=GluonReactorState)
+
 @dataclass
-class GluonExecution:
+class GluonExecution(Generic[R]):
     reactor_output: Tokeons | Basecoin | Neutron | Proton
-    reactor_state: GluonReactorState
+    reactor_state: R

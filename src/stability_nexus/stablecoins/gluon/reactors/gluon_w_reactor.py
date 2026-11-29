@@ -12,7 +12,7 @@ from ..types import (
     Tokeons,
 )
 
-class GluonWReactor(GluonReactor):
+class GluonWReactor(GluonReactor[GluonWReactorState]):
     """Gluon W protocol reactor.
 
     Two mechanisms distinguish the Gluon W protocol:
@@ -112,7 +112,7 @@ class GluonWReactor(GluonReactor):
         window_start = reaction_time - self._parameters.volume_window
         self._state.beta_decay_history[:] = [record for record in self._state.beta_decay_history if record[0] > window_start]
 
-    def execute(self, reaction: GluonReaction, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution:
+    def execute(self, reaction: GluonReaction, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[GluonWReactorState]:
         assert reaction_time > 0
 
         match reaction:
