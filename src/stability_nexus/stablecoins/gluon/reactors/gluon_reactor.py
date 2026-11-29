@@ -86,42 +86,60 @@ class GluonReactor(ABC, Generic[StateS, ReactionR]):
         reactor state advances exactly as it would for individual reactions.
         Fusion is subject to the reactor's symmetry requirement: fusing
         asymmetric holdings raises.
+
+        Each step is dispatched by `_execute_sequence_reaction`, which
+        variants override to support additional reactions.
         """
         assert reaction_time > 0
 
         for reaction in sequence:
-            # Dispatch uses == rather than match/case: a match narrows the
-            # reaction to a literal enum type, which is not assignable back
-            # into execute's ReactionR parameter. Comparison keeps the
-            # reaction at ReactionR, so it flows into the variant's own
-            # execute unchanged.
-            if reaction == GluonWReaction.FISSION:
+            self._execute_sequence_reaction(reaction, user_state, neutron_target_price, reaction_time)
+
+        return user_state
+    
+    def _execute_sequence_reaction(self, reaction: ReactionR, user_state: GluonUserState, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> None:
+        """Dispatch one sequence step, updating the user state in place.
+
+        The default handles the four shared reactions, matched by member
+        NAME so that variant reaction enums redeclaring them (per the
+        variant recipe) route here as well. Matching the name rather than
+        the member also keeps `reaction` at ReactionR: a match on the enum
+        value would narrow it to a literal type, which is not assignable
+        back into execute's ReactionR parameter.
+
+        Variants with additional reactions override this method: handle
+        the extras, and delegate everything else to super().
+        """
+        match reaction.name:
+            case "FISSION":
                 execution = self.execute(reaction, user_state.basecoins, neutron_target_price, reaction_time)
                 tokeons = execution.reactor_output
                 assert isinstance(tokeons, Tokeons)
                 user_state.basecoins = 0.0
                 user_state.neutrons += tokeons.neutrons
                 user_state.protons += tokeons.protons
-            elif reaction == GluonWReaction.FUSION:
+
+            case "FUSION":
                 execution = self.execute(reaction, Tokeons(user_state.neutrons, user_state.protons), neutron_target_price, reaction_time)
                 basecoins = execution.reactor_output
                 assert isinstance(basecoins, Basecoin)
                 user_state.neutrons = 0.0
                 user_state.protons = 0.0
                 user_state.basecoins += basecoins
-            elif reaction == GluonWReaction.BETA_DECAY_PLUS:
+
+            case "BETA_DECAY_PLUS":
                 execution = self.execute(reaction, user_state.protons, neutron_target_price, reaction_time)
                 neutrons = execution.reactor_output
                 assert isinstance(neutrons, Neutron)
                 user_state.protons = 0.0
                 user_state.neutrons += neutrons
-            elif reaction == GluonWReaction.BETA_DECAY_MINUS:
+
+            case "BETA_DECAY_MINUS":
                 execution = self.execute(reaction, user_state.neutrons, neutron_target_price, reaction_time)
                 protons = execution.reactor_output
                 assert isinstance(protons, Proton)
                 user_state.neutrons = 0.0
                 user_state.protons += protons
-            else:
-                raise NotImplementedError(f"sequence execution does not support reaction: {reaction!r}; extend execute_sequence in the variant for variant-specific reactions")
 
-        return user_state
+            case _:
+                raise NotImplementedError(f"sequence execution does not support reaction: {reaction!r}; extend _execute_sequence_reaction in the variant for additional reactions")

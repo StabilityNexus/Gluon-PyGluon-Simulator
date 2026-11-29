@@ -314,3 +314,31 @@ def test_execute_sequence_rejects_unsupported_reactions():
 
     with pytest.raises(NotImplementedError):
         reactor.execute_sequence([foreign], user_state, 1.0, 1.0)
+
+def test_execute_sequence_extension_hook():
+    # The variant extension contract: override the per-reaction hook,
+    # handle the additional reaction, delegate the rest to super().
+    class ExtendedWReactor(GluonWReactor):
+
+        def _execute_sequence_reaction(self, reaction: GluonWReaction, user_state: GluonUserState, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> None:
+            if reaction == cast(GluonWReaction, _ForeignReaction.NOT_A_GLUON_REACTION):
+                user_state.neutrons += 1.0
+            else:
+                super()._execute_sequence_reaction(reaction, user_state, neutron_target_price, reaction_time)
+
+    base = make_reactor()
+    reactor = ExtendedWReactor(base.parameters, base.state)
+    foreign = cast(GluonWReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
+
+    # the additional reaction routes to the override
+    user_state = GluonUserState(basecoins=0.0, neutrons=0.0, protons=0.0)
+    result = reactor.execute_sequence([foreign], user_state, 1.0, 1.0)
+    assert result.neutrons == pytest.approx(1.0)
+
+    # shared reactions still route through the default via super()
+    user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
+    sequence: list[GluonWReaction] = [GluonWReaction.FISSION, foreign]
+    result = reactor.execute_sequence(sequence, user_state, 1.0, 1.0)
+    assert result.basecoins == pytest.approx(0.0)
+    assert result.neutrons == pytest.approx(49.5 + 1.0)
+    assert result.protons == pytest.approx(49.5)
