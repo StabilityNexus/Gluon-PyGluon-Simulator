@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Sequence, Generic, TypeVar
+from typing import Generic, TypeVar
 from enum import Enum, unique
 
 from stability_nexus.types import Basecoin
@@ -42,26 +42,20 @@ class GluonWReactorState(GluonReactorState):
 
 @dataclass
 class GluonUserState:
-    """A user's holdings: convenient to create and update across reactions.
+    """A user's holdings, convenient to create and update across reactions.
 
-    Planned: reaction sequence execution runs a chain of reactions against an
-    initial user state, updating it along the way.
+    `execute_sequence` updates it in place as a chain of reactions runs.
     """
     basecoins: Basecoin
     neutrons: Neutron
     protons: Proton
 
 @unique
-class GluonReaction(Enum):
+class GluonWReaction(Enum):
     FISSION = 1
     FUSION = 2
     BETA_DECAY_PLUS = 3
     BETA_DECAY_MINUS = 4
-
-# A chain of reactions to execute in order. Planned sequence execution will
-# run the whole chain at once against an initial GluonUserState that gets
-# updated, and will depend on the reactor (variant) type.
-GluonReactionSequence = Sequence[GluonReaction]
 
 StateS = TypeVar("StateS", bound=GluonReactorState)
 ReactionR = TypeVar("ReactionR", bound=Enum)
