@@ -1,5 +1,5 @@
 from .gluon_reactor import GluonReactor
-from .types import (
+from ..types import (
     Basecoin,
     BasecoinPerNeutron,
     BasecoinPerProton,

@@ -1,11 +1,11 @@
 from abc import ABC, abstractmethod
 from typing import Generic
 
-from .types import *
+from ..types import *
 
 class GluonReactor(ABC, Generic[R]):
     
-    def __init__(self, state: GluonReactorState):
+    def __init__(self, state: R):
         assert state.reserves > 0
         assert state.neutron_circulating_supply > 0
         assert state.proton_circulating_supply > 0
@@ -17,7 +17,7 @@ class GluonReactor(ABC, Generic[R]):
     
     @property
     @abstractmethod
-    def state(self) -> GluonReactorState:
+    def state(self) -> R:
         ...
     
     @abstractmethod
