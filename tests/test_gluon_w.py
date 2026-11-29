@@ -5,6 +5,7 @@ import pytest
 
 from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
 from stability_nexus.stablecoins.gluon.types import (
+    BasecoinPerNeutron,
     GluonUserState,
     GluonWReaction,
     GluonWReactorParameters,
