@@ -42,6 +42,11 @@ class GluonWReactorState(GluonReactorState):
 
 @dataclass
 class GluonUserState:
+    """A user's holdings: convenient to create and update across reactions.
+
+    Planned: reaction sequence execution runs a chain of reactions against an
+    initial user state, updating it along the way.
+    """
     basecoins: Basecoin
     neutrons: Neutron
     protons: Proton
@@ -53,12 +58,15 @@ class GluonReaction(Enum):
     BETA_DECAY_PLUS = 3
     BETA_DECAY_MINUS = 4
 
+# A chain of reactions to execute in order. Planned sequence execution will
+# run the whole chain at once against an initial GluonUserState that gets
+# updated, and will depend on the reactor (variant) type.
 GluonReactionSequence = Sequence[GluonReaction]
 
-R = TypeVar("R", bound=GluonReactorState)
-ReactionT = TypeVar("ReactionT", bound=Enum)
+StateS = TypeVar("StateS", bound=GluonReactorState)
+ReactionR = TypeVar("ReactionR", bound=Enum)
 
 @dataclass
-class GluonExecution(Generic[R]):
+class GluonExecution(Generic[StateS]):
     reactor_output: Tokeons | Basecoin | Neutron | Proton
-    reactor_state: R
+    reactor_state: StateS

@@ -88,4 +88,4 @@ If you encounter bugs, need help, or have feature requests:
 
 We appreciate your feedback and contributions!
 
-© 2025 The Stable Order.
+© 2025-2026 The Stable Order.
