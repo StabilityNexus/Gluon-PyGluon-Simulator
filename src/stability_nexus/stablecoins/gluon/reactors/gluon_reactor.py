@@ -3,9 +3,9 @@ from typing import Generic
 
 from ..types import *
 
-class GluonReactor(ABC, Generic[R, ReactionT]):
+class GluonReactor(ABC, Generic[StateS, ReactionR]):
     
-    def __init__(self, state: R):
+    def __init__(self, state: StateS):
         assert state.reserves > 0
         assert state.neutron_circulating_supply > 0
         assert state.proton_circulating_supply > 0
@@ -17,7 +17,7 @@ class GluonReactor(ABC, Generic[R, ReactionT]):
     
     @property
     @abstractmethod
-    def state(self) -> R:
+    def state(self) -> StateS:
         ...
     
     @abstractmethod
@@ -71,5 +71,5 @@ class GluonReactor(ABC, Generic[R, ReactionT]):
         ...
         
     @abstractmethod
-    def execute(self, reaction: ReactionT, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[R]:
+    def execute(self, reaction: ReactionR, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[StateS]:
         ...
