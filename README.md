@@ -68,6 +68,26 @@ The Gluon protocol supports four reaction types:
 - **BETA_DECAY_PLUS**: Convert protons into neutrons
 - **BETA_DECAY_MINUS**: Convert neutrons into protons
 
+## Reaction Sequences
+
+`execute_sequence` runs a chain of reactions at once against a user's holdings. Each reaction consumes the user's entire holding of its input and credits its output to the user state, which is updated in place and returned:
+
+```python
+from stability_nexus.stablecoins.gluon.types import (
+    GluonReaction,
+    GluonReactionSequence,
+    GluonUserState,
+)
+
+sequence: GluonReactionSequence = [GluonReaction.FISSION, GluonReaction.FUSION]
+user = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
+
+# the whole chain runs at one target price and reaction time;
+# `user` is updated in place and returned
+user = reactor.execute_sequence(sequence, user, neutron_target_price=1.0, reaction_time=1.0)
+print(user.basecoins)  # back in basecoins, minus the fission and fusion fees
+```
+
 ## Types
 
 The library uses type aliases for documentation:
