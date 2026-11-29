@@ -1,3 +1,6 @@
+from enum import Enum
+from typing import cast
+
 import pytest
 
 from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
@@ -239,3 +242,15 @@ def test_execute_fusion_requires_tokeons():
     reactor = make_reactor()
     with pytest.raises(AssertionError):
         reactor.execute(GluonReaction.FUSION, 100.0, 1.0, 1.0)
+
+class _ForeignReaction(Enum):
+    NOT_A_GLUON_REACTION = 99
+
+def test_execute_rejects_unhandled_reactions():
+    # Defense in depth: a reaction value outside the reactor's dispatch
+    # raises instead of silently returning None. The cast bypasses the
+    # static signature, which only admits GluonReaction members.
+    reactor = make_reactor()
+    foreign = cast(GluonReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
+    with pytest.raises(ValueError):
+        reactor.execute(foreign, 100.0, 1.0, 1.0)

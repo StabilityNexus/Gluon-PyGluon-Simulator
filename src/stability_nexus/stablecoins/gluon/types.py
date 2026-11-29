@@ -56,6 +56,7 @@ class GluonReaction(Enum):
 GluonReactionSequence = Sequence[GluonReaction]
 
 R = TypeVar("R", bound=GluonReactorState)
+ReactionT = TypeVar("ReactionT", bound=Enum)
 
 @dataclass
 class GluonExecution(Generic[R]):

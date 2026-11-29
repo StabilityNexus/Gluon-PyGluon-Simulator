@@ -12,7 +12,7 @@ from ..types import (
     Tokeons,
 )
 
-class GluonWReactor(GluonReactor[GluonWReactorState]):
+class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
     """Gluon W protocol reactor.
 
     Two mechanisms distinguish the Gluon W protocol:
@@ -152,3 +152,6 @@ class GluonWReactor(GluonReactor[GluonWReactorState]):
                 self._prune_volume_history(reaction_time)
                 self._state.beta_decay_history.append((reaction_time, nv))
                 return GluonExecution(protons, self.state)
+
+            case _:
+                raise ValueError(f"unsupported reaction: {reaction!r}")
