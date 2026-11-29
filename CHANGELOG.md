@@ -2,6 +2,63 @@
 
 <!-- version list -->
 
+## v4.0.0 (2026-11-29)
+
+### Chores
+
+- Add MIT license
+  ([`0e33bab`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/0e33bab17ecc016da28a4546afa9e76cc4f958c5))
+
+### Continuous Integration
+
+- Bump actions to node 24 runtimes
+  ([`3340834`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/3340834462c9f510a559de62fa912f93b84fe0c5))
+
+### Documentation
+
+- Fix the sequence alias comment after the type variable rename
+  ([`37d92e7`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/37d92e742d8bf9e14b3c2e7e5931987b4cb77e68))
+
+- Record the planned user state and reaction sequence API
+  ([`254d48d`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/254d48da00ef5307a29f2cc859bd3b86f2d997ec))
+
+- Require agents to verify the current branch before committing
+  ([`638880f`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/638880f2e293cbe6283651468e81ec03a7d49b9b))
+
+### Features
+
+- Add reaction sequence execution
+  ([`374dee4`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/374dee4e8c3e2539c3f37705675f2f07496d8318))
+
+### Refactoring
+
+- Drop the unreachable execute dispatch guard
+  ([`57fa6fb`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/57fa6fb36edc3d726245f05fb85d47fe306f2aaa))
+
+- Make execute_sequence extensible via a per-reaction hook
+  ([`4b3f373`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/4b3f373a111f1b2753737db7d648608a846ac740))
+
+- Parameterize reactors by their reaction type
+  ([`03b4a07`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/03b4a07a6422ef645d689a5c4f9976ee16a00b36))
+
+- Rename GluonReaction to GluonWReaction and drop the sequence alias
+  ([`c5110e7`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/c5110e753867a8e626f7e7ba8f0062516f1034b5))
+
+- Rename the reactor type variables to StateS and ReactionR
+  ([`25aefb3`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/25aefb3138fb44058ad99403490b756846b2afe8))
+
+- Rename the reactor type variables to StateS and ReactionR
+  ([`9640bf6`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/9640bf6bb216dbb6fd4df936b35b59df70113069))
+
+### Testing
+
+- Add reaction sequence tests
+  ([`037ea31`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/037ea311342912ad75ff57da179197538473d327))
+
+- Import BasecoinPerNeutron for the extension hook signature
+  ([`acc21bd`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/acc21bd0c5b60872bfc2738f6f5b45dfd852e800))
+
+
 ## v3.0.0 (2026-11-29)
 
 ### Refactoring

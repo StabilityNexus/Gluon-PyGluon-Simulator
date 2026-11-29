@@ -2,6 +2,6 @@
 
 from .types import Basecoin
 
-__version__ = "3.0.0"
+__version__ = "4.0.0"
 
 __all__ = ["Basecoin", "__version__"]
