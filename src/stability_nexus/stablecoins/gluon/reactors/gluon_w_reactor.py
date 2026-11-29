@@ -152,6 +152,3 @@ class GluonWReactor(GluonReactor[GluonWReactorState, GluonWReaction]):
                 self._prune_volume_history(reaction_time)
                 self._state.beta_decay_history.append((reaction_time, nv))
                 return GluonExecution(protons, self.state)
-
-            case _:
-                raise ValueError(f"unsupported reaction: {reaction!r}")

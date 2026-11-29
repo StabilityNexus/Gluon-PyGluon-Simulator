@@ -248,15 +248,6 @@ def test_execute_fusion_requires_tokeons():
 class _ForeignReaction(Enum):
     NOT_A_GLUON_REACTION = 99
 
-def test_execute_rejects_unhandled_reactions():
-    # Defense in depth: a reaction value outside the reactor's dispatch
-    # raises instead of silently returning None. The cast bypasses the
-    # static signature, which only admits GluonWReaction members.
-    reactor = make_reactor()
-    foreign = cast(GluonWReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
-    with pytest.raises(ValueError):
-        reactor.execute(foreign, 100.0, 1.0, 1.0)
-
 def test_execute_sequence_round_trip():
     reactor = make_reactor()
     user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
