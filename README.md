@@ -13,7 +13,7 @@ pip install stability-nexus
 ```python
 from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
 from stability_nexus.stablecoins.gluon.types import (
-    GluonReaction,
+    GluonWReaction,
     GluonWReactorParameters,
     GluonWReactorState,
 )
@@ -41,7 +41,7 @@ reactor = GluonWReactor(params, state)
 
 # Execute a fission reaction (basecoins -> neutrons + protons)
 result = reactor.execute(
-    GluonReaction.FISSION,
+    GluonWReaction.FISSION,
     balance=100.0,
     neutron_target_price=1.0,
     reaction_time=1.0,
@@ -74,12 +74,11 @@ The Gluon protocol supports four reaction types:
 
 ```python
 from stability_nexus.stablecoins.gluon.types import (
-    GluonReaction,
-    GluonReactionSequence,
+    GluonWReaction,
     GluonUserState,
 )
 
-sequence: GluonReactionSequence = [GluonReaction.FISSION, GluonReaction.FUSION]
+sequence = [GluonWReaction.FISSION, GluonWReaction.FUSION]
 user = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
 
 # the whole chain runs at one target price and reaction time;

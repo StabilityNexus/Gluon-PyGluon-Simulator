@@ -4,7 +4,7 @@ from ..types import (
     BasecoinPerNeutron,
     BasecoinPerProton,
     GluonExecution,
-    GluonReaction,
+    GluonWReaction,
     GluonWReactorParameters,
     GluonWReactorState,
     Neutron,
@@ -12,7 +12,7 @@ from ..types import (
     Tokeons,
 )
 
-class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
+class GluonWReactor(GluonReactor[GluonWReactorState, GluonWReaction]):
     """Gluon W protocol reactor.
 
     Two mechanisms distinguish the Gluon W protocol:
@@ -112,12 +112,12 @@ class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
         window_start = reaction_time - self._parameters.volume_window
         self._state.beta_decay_history[:] = [record for record in self._state.beta_decay_history if record[0] > window_start]
 
-    def execute(self, reaction: GluonReaction, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[GluonWReactorState]:
+    def execute(self, reaction: GluonWReaction, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[GluonWReactorState]:
         assert reaction_time > 0
 
         match reaction:
 
-            case GluonReaction.FISSION:
+            case GluonWReaction.FISSION:
                 assert isinstance(balance, Basecoin)
                 tokeons = self.fission(balance)
                 self._state.reserves += balance
@@ -125,7 +125,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
                 self._state.proton_circulating_supply += tokeons.protons
                 return GluonExecution(tokeons, self.state)
 
-            case GluonReaction.FUSION:
+            case GluonWReaction.FUSION:
                 assert isinstance(balance, Tokeons)
                 basecoins = self.fusion(balance)
                 self._state.reserves -= basecoins
@@ -133,7 +133,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
                 self._state.proton_circulating_supply -= balance.protons
                 return GluonExecution(basecoins, self.state)
 
-            case GluonReaction.BETA_DECAY_PLUS:
+            case GluonWReaction.BETA_DECAY_PLUS:
                 assert isinstance(balance, Proton)
                 pv = self.proton_volume(neutron_target_price, balance)
                 neutrons = self.beta_decay_plus(neutron_target_price, reaction_time, balance)
@@ -143,7 +143,7 @@ class GluonWReactor(GluonReactor[GluonWReactorState, GluonReaction]):
                 self._state.beta_decay_history.append((reaction_time, pv))
                 return GluonExecution(neutrons, self.state)
 
-            case GluonReaction.BETA_DECAY_MINUS:
+            case GluonWReaction.BETA_DECAY_MINUS:
                 assert isinstance(balance, Neutron)
                 nv = -1 * self.neutron_volume(neutron_target_price, balance)
                 protons = self.beta_decay_minus(neutron_target_price, reaction_time, balance)

@@ -5,9 +5,8 @@ import pytest
 
 from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
 from stability_nexus.stablecoins.gluon.types import (
-    GluonReaction,
-    GluonReactionSequence,
     GluonUserState,
+    GluonWReaction,
     GluonWReactorParameters,
     GluonWReactorState,
     Tokeons,
@@ -107,7 +106,7 @@ def test_volume_delta_at_genesis():
 
 def test_volume_delta_sums_the_window():
     reactor = make_reactor()
-    reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
+    reactor.execute(GluonWReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
 
     # the volume is recorded at the pre-reaction proton price (Pp = 1.0)
     assert_history(reactor.state.beta_decay_history, [(1.0, 1000.0)])
@@ -117,7 +116,7 @@ def test_volume_delta_sums_the_window():
 
 def test_volume_delta_expires_old_reactions():
     reactor = make_reactor()
-    reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
+    reactor.execute(GluonWReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
 
     # the window is half-open, (t - T, t]: a record at exactly t - T is excluded
     assert reactor.volume_delta(500.0, 11.0) == pytest.approx(500.0)
@@ -151,7 +150,7 @@ def test_beta_decay_minus_at_genesis():
 
 def test_beta_decay_minus_fee_grows_with_prior_minus_volume():
     reactor = make_reactor()
-    reactor.execute(GluonReaction.BETA_DECAY_MINUS, 1000.0, 1.0, 1.0)
+    reactor.execute(GluonWReaction.BETA_DECAY_MINUS, 1000.0, 1.0, 1.0)
 
     # the prior minus volume is in the window; a smaller minus now flips the
     # balance negative, so this reaction pays more than the intercept
@@ -165,7 +164,7 @@ def test_beta_decay_minus_fee_grows_with_prior_minus_volume():
 
 def test_execute_fission():
     reactor = make_reactor()
-    execution = reactor.execute(GluonReaction.FISSION, 100.0, 1.0, 1.0)
+    execution = reactor.execute(GluonWReaction.FISSION, 100.0, 1.0, 1.0)
     tokeons = execution.reactor_output
     assert isinstance(tokeons, Tokeons)
     assert tokeons.neutrons == pytest.approx(49.5)
@@ -179,7 +178,7 @@ def test_execute_fission():
 
 def test_execute_fusion():
     reactor = make_reactor()
-    execution = reactor.execute(GluonReaction.FUSION, Tokeons(50.0, 50.0), 1.0, 1.0)
+    execution = reactor.execute(GluonWReaction.FUSION, Tokeons(50.0, 50.0), 1.0, 1.0)
     assert execution.reactor_output == pytest.approx(99.0)
     assert reactor.state.reserves == pytest.approx(RESERVES - 99.0)
     assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY - 50.0)
@@ -188,7 +187,7 @@ def test_execute_fusion():
 
 def test_execute_beta_decay_plus():
     reactor = make_reactor()
-    execution = reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
+    execution = reactor.execute(GluonWReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
     assert execution.reactor_output == pytest.approx(994.9)
     assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY + 994.9)
     assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY - 1000.0)
@@ -197,7 +196,7 @@ def test_execute_beta_decay_plus():
 
 def test_execute_beta_decay_minus():
     reactor = make_reactor()
-    execution = reactor.execute(GluonReaction.BETA_DECAY_MINUS, 1000.0, 1.0, 1.0)
+    execution = reactor.execute(GluonWReaction.BETA_DECAY_MINUS, 1000.0, 1.0, 1.0)
     assert execution.reactor_output == pytest.approx(995.0)
     assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY - 1000.0)
     assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY + 995.0)
@@ -206,11 +205,11 @@ def test_execute_beta_decay_minus():
 
 def test_execute_prunes_expired_history():
     reactor = make_reactor()
-    reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
+    reactor.execute(GluonWReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 1.0)
 
     # a beta plus beyond the window: the expired record is pruned and the
     # fee only sees the current volume
-    execution = reactor.execute(GluonReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 12.0)
+    execution = reactor.execute(GluonWReaction.BETA_DECAY_PLUS, 1000.0, 1.0, 12.0)
 
     # pre-reaction state at t = 12: Sn = 500_994.9 (capped at q*), Sp = 499_000
     sn = NEUTRON_SUPPLY + 994.9
@@ -225,10 +224,10 @@ def test_execute_prunes_expired_history():
     assert_history(reactor.state.beta_decay_history, [(12.0, pv)])
 
 @pytest.mark.parametrize("reaction,balance", [
-    (GluonReaction.FISSION, 100.0),
-    (GluonReaction.FUSION, Tokeons(50.0, 50.0)),
-    (GluonReaction.BETA_DECAY_PLUS, 100.0),
-    (GluonReaction.BETA_DECAY_MINUS, 100.0),
+    (GluonWReaction.FISSION, 100.0),
+    (GluonWReaction.FUSION, Tokeons(50.0, 50.0)),
+    (GluonWReaction.BETA_DECAY_PLUS, 100.0),
+    (GluonWReaction.BETA_DECAY_MINUS, 100.0),
 ])
 def test_execute_requires_positive_reaction_time(reaction, balance):
     reactor = make_reactor()
@@ -238,12 +237,12 @@ def test_execute_requires_positive_reaction_time(reaction, balance):
 def test_execute_fission_requires_a_numeric_balance():
     reactor = make_reactor()
     with pytest.raises(AssertionError):
-        reactor.execute(GluonReaction.FISSION, Tokeons(50.0, 50.0), 1.0, 1.0)
+        reactor.execute(GluonWReaction.FISSION, Tokeons(50.0, 50.0), 1.0, 1.0)
 
 def test_execute_fusion_requires_tokeons():
     reactor = make_reactor()
     with pytest.raises(AssertionError):
-        reactor.execute(GluonReaction.FUSION, 100.0, 1.0, 1.0)
+        reactor.execute(GluonWReaction.FUSION, 100.0, 1.0, 1.0)
 
 class _ForeignReaction(Enum):
     NOT_A_GLUON_REACTION = 99
@@ -251,16 +250,16 @@ class _ForeignReaction(Enum):
 def test_execute_rejects_unhandled_reactions():
     # Defense in depth: a reaction value outside the reactor's dispatch
     # raises instead of silently returning None. The cast bypasses the
-    # static signature, which only admits GluonReaction members.
+    # static signature, which only admits GluonWReaction members.
     reactor = make_reactor()
-    foreign = cast(GluonReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
+    foreign = cast(GluonWReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
     with pytest.raises(ValueError):
         reactor.execute(foreign, 100.0, 1.0, 1.0)
 
 def test_execute_sequence_round_trip():
     reactor = make_reactor()
     user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
-    sequence: GluonReactionSequence = [GluonReaction.FISSION, GluonReaction.FUSION]
+    sequence: list[GluonWReaction] = [GluonWReaction.FISSION, GluonWReaction.FUSION]
 
     result = reactor.execute_sequence(sequence, user_state, 1.0, 1.0)
 
@@ -279,7 +278,7 @@ def test_execute_sequence_beta_decay_plus():
     reactor = make_reactor()
     user_state = GluonUserState(basecoins=0.0, neutrons=0.0, protons=1000.0)
 
-    result = reactor.execute_sequence([GluonReaction.BETA_DECAY_PLUS], user_state, 1.0, 1.0)
+    result = reactor.execute_sequence([GluonWReaction.BETA_DECAY_PLUS], user_state, 1.0, 1.0)
 
     # the same conversion as a single beta decay plus, fee included
     assert result.protons == pytest.approx(0.0)
@@ -290,7 +289,7 @@ def test_execute_sequence_beta_decay_plus():
 def test_execute_sequence_empty_is_noop():
     reactor = make_reactor()
     user_state = GluonUserState(basecoins=100.0, neutrons=5.0, protons=7.0)
-    sequence: GluonReactionSequence = []
+    sequence: list[GluonWReaction] = []
 
     result = reactor.execute_sequence(sequence, user_state, 1.0, 1.0)
 
@@ -306,12 +305,12 @@ def test_execute_sequence_fusion_of_asymmetric_holdings_raises():
 
     # the reactor's symmetry requirement propagates through the sequence
     with pytest.raises(AssertionError):
-        reactor.execute_sequence([GluonReaction.FUSION], user_state, 1.0, 1.0)
+        reactor.execute_sequence([GluonWReaction.FUSION], user_state, 1.0, 1.0)
 
 def test_execute_sequence_rejects_unsupported_reactions():
     reactor = make_reactor()
     user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
-    foreign = cast(GluonReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
+    foreign = cast(GluonWReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
 
     with pytest.raises(NotImplementedError):
         reactor.execute_sequence([foreign], user_state, 1.0, 1.0)

@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing import Sequence, Generic, TypeVar
+from typing import Generic, TypeVar
 from enum import Enum, unique
 
 from stability_nexus.types import Basecoin
@@ -51,18 +51,11 @@ class GluonUserState:
     protons: Proton
 
 @unique
-class GluonReaction(Enum):
+class GluonWReaction(Enum):
     FISSION = 1
     FUSION = 2
     BETA_DECAY_PLUS = 3
     BETA_DECAY_MINUS = 4
-
-# A chain of reactions for `execute_sequence`, which runs the whole chain at
-# once against a user state that gets updated. The runtime signature is
-# Sequence[ReactionR], so variants with their own reaction enums use their own
-# sequence types; this alias names the sequence for the shared GluonReaction
-# enum used by GluonWReactor.
-GluonReactionSequence = Sequence[GluonReaction]
 
 StateS = TypeVar("StateS", bound=GluonReactorState)
 ReactionR = TypeVar("ReactionR", bound=Enum)

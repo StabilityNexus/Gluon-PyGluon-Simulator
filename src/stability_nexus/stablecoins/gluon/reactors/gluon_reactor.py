@@ -95,27 +95,27 @@ class GluonReactor(ABC, Generic[StateS, ReactionR]):
             # into execute's ReactionR parameter. Comparison keeps the
             # reaction at ReactionR, so it flows into the variant's own
             # execute unchanged.
-            if reaction == GluonReaction.FISSION:
+            if reaction == GluonWReaction.FISSION:
                 execution = self.execute(reaction, user_state.basecoins, neutron_target_price, reaction_time)
                 tokeons = execution.reactor_output
                 assert isinstance(tokeons, Tokeons)
                 user_state.basecoins = 0.0
                 user_state.neutrons += tokeons.neutrons
                 user_state.protons += tokeons.protons
-            elif reaction == GluonReaction.FUSION:
+            elif reaction == GluonWReaction.FUSION:
                 execution = self.execute(reaction, Tokeons(user_state.neutrons, user_state.protons), neutron_target_price, reaction_time)
                 basecoins = execution.reactor_output
                 assert isinstance(basecoins, Basecoin)
                 user_state.neutrons = 0.0
                 user_state.protons = 0.0
                 user_state.basecoins += basecoins
-            elif reaction == GluonReaction.BETA_DECAY_PLUS:
+            elif reaction == GluonWReaction.BETA_DECAY_PLUS:
                 execution = self.execute(reaction, user_state.protons, neutron_target_price, reaction_time)
                 neutrons = execution.reactor_output
                 assert isinstance(neutrons, Neutron)
                 user_state.protons = 0.0
                 user_state.neutrons += neutrons
-            elif reaction == GluonReaction.BETA_DECAY_MINUS:
+            elif reaction == GluonWReaction.BETA_DECAY_MINUS:
                 execution = self.execute(reaction, user_state.neutrons, neutron_target_price, reaction_time)
                 protons = execution.reactor_output
                 assert isinstance(protons, Proton)
