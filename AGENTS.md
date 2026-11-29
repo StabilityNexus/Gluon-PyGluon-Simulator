@@ -23,6 +23,7 @@ Type checking is pyright (`pixi run typecheck`, configured in `pyproject.toml`);
 
 ## Commits and releases
 
+- Verify the current branch (`git branch --show-current`) before committing: the working tree is shared, and the checkout may have moved (e.g. after merging a PR) since you last looked. Never assume it is where you left it.
 - Commits are GPG-signed; if signing times out (unanswered passphrase dialog), retry with the user at the keyboard rather than bypassing with `--no-gpg-sign`.
 - Commit messages are release-significant: merges to `main` run CI, and conventional commits (`feat`, `fix`, `perf`) cut a version, tag, changelog entry, and PyPI publish automatically via python-semantic-release (configured in `pyproject.toml`). `ci`/`docs`/`test`/`refactor`/`chore` do not bump; a `feat!:` subject or `BREAKING CHANGE:` footer bumps the major version.
 
