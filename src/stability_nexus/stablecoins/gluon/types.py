@@ -59,8 +59,9 @@ class GluonReaction(Enum):
 
 # A chain of reactions for `execute_sequence`, which runs the whole chain at
 # once against a user state that gets updated. The runtime signature is
-# Sequence[ReactionT], so variants with their own reaction enums use their own
-# sequence types.
+# Sequence[ReactionR], so variants with their own reaction enums use their own
+# sequence types; this alias names the sequence for the shared GluonReaction
+# enum used by GluonWReactor.
 GluonReactionSequence = Sequence[GluonReaction]
 
 StateS = TypeVar("StateS", bound=GluonReactorState)
