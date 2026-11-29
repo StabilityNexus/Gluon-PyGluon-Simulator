@@ -3,9 +3,9 @@ from typing import Generic, Sequence
 
 from ..types import *
 
-class GluonReactor(ABC, Generic[R, ReactionT]):
+class GluonReactor(ABC, Generic[StateS, ReactionR]):
     
-    def __init__(self, state: R):
+    def __init__(self, state: StateS):
         assert state.reserves > 0
         assert state.neutron_circulating_supply > 0
         assert state.proton_circulating_supply > 0
@@ -17,7 +17,7 @@ class GluonReactor(ABC, Generic[R, ReactionT]):
     
     @property
     @abstractmethod
-    def state(self) -> R:
+    def state(self) -> StateS:
         ...
     
     @abstractmethod
@@ -71,10 +71,10 @@ class GluonReactor(ABC, Generic[R, ReactionT]):
         ...
         
     @abstractmethod
-    def execute(self, reaction: ReactionT, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[R]:
+    def execute(self, reaction: ReactionR, balance: Basecoin | Tokeons | Proton | Neutron, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonExecution[StateS]:
         ...
     
-    def execute_sequence(self, sequence: Sequence[ReactionT], user_state: GluonUserState, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonUserState:
+    def execute_sequence(self, sequence: Sequence[ReactionR], user_state: GluonUserState, neutron_target_price: BasecoinPerNeutron, reaction_time: float) -> GluonUserState:
         """Execute a chain of reactions at once against a user state.
 
         Each reaction consumes the user's entire holding of its input (all
@@ -92,8 +92,8 @@ class GluonReactor(ABC, Generic[R, ReactionT]):
         for reaction in sequence:
             # Dispatch uses == rather than match/case: a match narrows the
             # reaction to a literal enum type, which is not assignable back
-            # into execute's ReactionT parameter. Comparison keeps the
-            # reaction at ReactionT, so it flows into the variant's own
+            # into execute's ReactionR parameter. Comparison keeps the
+            # reaction at ReactionR, so it flows into the variant's own
             # execute unchanged.
             if reaction == GluonReaction.FISSION:
                 execution = self.execute(reaction, user_state.basecoins, neutron_target_price, reaction_time)

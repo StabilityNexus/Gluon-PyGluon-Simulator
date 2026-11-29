@@ -63,10 +63,10 @@ class GluonReaction(Enum):
 # sequence types.
 GluonReactionSequence = Sequence[GluonReaction]
 
-R = TypeVar("R", bound=GluonReactorState)
-ReactionT = TypeVar("ReactionT", bound=Enum)
+StateS = TypeVar("StateS", bound=GluonReactorState)
+ReactionR = TypeVar("ReactionR", bound=Enum)
 
 @dataclass
-class GluonExecution(Generic[R]):
+class GluonExecution(Generic[StateS]):
     reactor_output: Tokeons | Basecoin | Neutron | Proton
-    reactor_state: R
+    reactor_state: StateS
