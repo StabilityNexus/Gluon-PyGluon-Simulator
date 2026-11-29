@@ -6,6 +6,8 @@ import pytest
 from stability_nexus.stablecoins.gluon.reactors import GluonWReactor
 from stability_nexus.stablecoins.gluon.types import (
     GluonReaction,
+    GluonReactionSequence,
+    GluonUserState,
     GluonWReactorParameters,
     GluonWReactorState,
     Tokeons,
@@ -254,3 +256,62 @@ def test_execute_rejects_unhandled_reactions():
     foreign = cast(GluonReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
     with pytest.raises(ValueError):
         reactor.execute(foreign, 100.0, 1.0, 1.0)
+
+def test_execute_sequence_round_trip():
+    reactor = make_reactor()
+    user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
+    sequence: GluonReactionSequence = [GluonReaction.FISSION, GluonReaction.FUSION]
+
+    result = reactor.execute_sequence(sequence, user_state, 1.0, 1.0)
+
+    # fission mints symmetric tokeons; fusion returns them minus both fees
+    m_n = 49.5 * (1_000_100.0 / 500_049.5)
+    assert result is user_state
+    assert result.basecoins == pytest.approx(0.99 * m_n)
+    assert result.neutrons == pytest.approx(0.0)
+    assert result.protons == pytest.approx(0.0)
+    # the reactor state advanced exactly as individual reactions would
+    assert reactor.state.reserves == pytest.approx(1_000_100.0 - 0.99 * m_n)
+    assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY)
+    assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY)
+
+def test_execute_sequence_beta_decay_plus():
+    reactor = make_reactor()
+    user_state = GluonUserState(basecoins=0.0, neutrons=0.0, protons=1000.0)
+
+    result = reactor.execute_sequence([GluonReaction.BETA_DECAY_PLUS], user_state, 1.0, 1.0)
+
+    # the same conversion as a single beta decay plus, fee included
+    assert result.protons == pytest.approx(0.0)
+    assert result.neutrons == pytest.approx(994.9)
+    assert reactor.state.neutron_circulating_supply == pytest.approx(NEUTRON_SUPPLY + 994.9)
+    assert reactor.state.proton_circulating_supply == pytest.approx(PROTON_SUPPLY - 1000.0)
+
+def test_execute_sequence_empty_is_noop():
+    reactor = make_reactor()
+    user_state = GluonUserState(basecoins=100.0, neutrons=5.0, protons=7.0)
+    sequence: GluonReactionSequence = []
+
+    result = reactor.execute_sequence(sequence, user_state, 1.0, 1.0)
+
+    assert result is user_state
+    assert result.basecoins == pytest.approx(100.0)
+    assert result.neutrons == pytest.approx(5.0)
+    assert result.protons == pytest.approx(7.0)
+    assert reactor.state.reserves == RESERVES
+
+def test_execute_sequence_fusion_of_asymmetric_holdings_raises():
+    reactor = make_reactor()
+    user_state = GluonUserState(basecoins=0.0, neutrons=50.0, protons=60.0)
+
+    # the reactor's symmetry requirement propagates through the sequence
+    with pytest.raises(AssertionError):
+        reactor.execute_sequence([GluonReaction.FUSION], user_state, 1.0, 1.0)
+
+def test_execute_sequence_rejects_unsupported_reactions():
+    reactor = make_reactor()
+    user_state = GluonUserState(basecoins=100.0, neutrons=0.0, protons=0.0)
+    foreign = cast(GluonReaction, _ForeignReaction.NOT_A_GLUON_REACTION)
+
+    with pytest.raises(NotImplementedError):
+        reactor.execute_sequence([foreign], user_state, 1.0, 1.0)
