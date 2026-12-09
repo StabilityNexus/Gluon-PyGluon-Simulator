@@ -1,7 +1,5 @@
 """stability_nexus: Multi-protocol simulation library."""
 
-from .types import Basecoin
-
 __version__ = "4.0.0"
 
-__all__ = ["Basecoin", "__version__"]
+__all__ = ["__version__"]
