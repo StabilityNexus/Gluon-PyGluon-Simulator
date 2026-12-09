@@ -2,6 +2,38 @@
 
 <!-- version list -->
 
+## v5.0.0 (2026-12-09)
+
+### Chores
+
+- Refresh pixi.lock after the 4.0.0 release
+  ([`96efcc2`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/96efcc2e29e538dc8dca2f217f4e94e467db8bc0))
+
+### Documentation
+
+- Remove unecessary description in readme
+  ([`fe97a1f`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/fe97a1f05311bf86472b55df5b0ccac5a7986697))
+
+- Rewrite the README and AGENTS.md for the v5 API
+  ([`908ef1b`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/908ef1b549c975adf7c4d0d4cb0928c0692d457b))
+
+### Features
+
+- Add typed reaction steps and per-step sequence results
+  ([`07ab92f`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/07ab92fb00f004678a5bb050d9cfcb81a678c45a))
+
+- Replace execute with mutate-based reactions returning before/after states
+  ([`098f5db`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/098f5dbd818cf21518927d83e0de8fe46a8d82c2))
+
+- Typed money classes, frozen reactor states, and GluonResult
+  ([`245d63b`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/245d63b0802f23b634f65b7b2d499f3d2874c5bf))
+
+### Testing
+
+- Port the suite to the v5 API and pin the mutate identity contract
+  ([`c3ae708`](https://github.com/StabilityNexus/Gluon-PyGluon-Simulator/commit/c3ae7083bf6e09b6150f924a2d178810e76d9b04))
+
+
 ## v4.0.0 (2026-11-29)
 
 ### Chores
