@@ -154,25 +154,6 @@ caller. Every public return value is wrapped in its semantic type:
 - `Tokeons` — a frozen dataclass containing neutrons and protons
 - `GluonResult` — a frozen dataclass with `output`, `state_before`, `state_after`, and `leftover`
 
-## Breaking changes in v5
-
-v5 replaces the v4 reaction surface outright:
-
-- the `GluonWReaction` enum and `execute()` are gone — each reaction is a
-  method (`fission`, `fusion`, `beta_decay_plus`, `beta_decay_minus`) taking
-  its typed amount directly;
-- `GluonExecution` is replaced by `GluonResult`, which carries the state
-  before and after every reaction plus fusion's `leftover`;
-- `GluonUserState` is gone — sequences take explicit typed amounts via the
-  step classes (`FissionStep`, `FusionStep`, `BetaDecayPlusStep`,
-  `BetaDecayMinusStep`) and return the per-step results;
-- type aliases are now real classes: wrap amounts (`Basecoin(100.0)`,
-  `Neutron(50.0)`, ...); plain floats are rejected where amounts are
-  expected;
-- states are frozen and resumable: `beta_decay_history` is a tuple, reactors
-  can be constructed from any valid state, and validation raises
-  `ValueError`/`TypeError` instead of `AssertionError`.
-
 ## Contributing
 
 If you encounter bugs, need help, or have feature requests:
